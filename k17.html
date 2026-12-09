@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color three edges of K17</title>
+<meta name="claude:search" content="An interactive Ramsey coloring puzzle: a partly colored complete graph on 17 vertices, drawn as a circle of red and blue chords. The player picks three uncolored edges and colors them so that no four vertices are all red or all blue and the coloring can still be completed; an exact checker grades the answer. It is the human version of a language-model benchmark task, with 5 of the same problems and the same prompt text, and a note on what it implies for defining mathematical taste.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+/* VOICE  calm, exact: a scientific plate you can play on
+   IDEA   a printed figure of K17 whose chords you draw in yourself
+   PICTURE the 17-gon with every given edge as a red or blue chord; your three are thick
+   COLOUR and TYPE  white, ink, carmine for RED, prussian for BLUE; Literata throughout
+   LAYOUT  plate left, move sheet right; stacks to plate, moves, prompt under 860px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e9ebef);--mute:light-dark(#5d6370,#9aa1ad);
+--line:light-dark(#dfe2e7,#2a2f38);--card:light-dark(#f6f7f9,#161a21);--R:light-dark(#c1121f,#ff5a63);--B:light-dark(#0b4f8a,#5aa9ff);
+--ok:light-dark(#1d6b3a,#5fd08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,44px);line-height:1.05;margin:0 0 8px;font-weight:600;text-wrap:balance}
+h2{font-size:20px;margin:0 0 8px;font-weight:600}
+.lede{max-width:70ch;color:var(--mute);margin:0}
+.R{color:var(--R);font-weight:600}.B{color:var(--B);font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.plate{position:relative}
+.plate svg{width:100%;height:auto;display:block;max-width:640px;margin:0 auto;touch-action:manipulation}
+.cap{font-size:14px;color:var(--mute);text-align:center;margin:4px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+button,select,textarea{font:inherit;color:inherit}
+button,select{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible,select:focus-visible,textarea:focus-visible,svg .v:focus-visible{outline:3px solid var(--B);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+select{font-size:16px}
+.brush{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.brush button{border:0;border-radius:0;background:transparent;min-width:76px}
+.brush button[aria-pressed=true].r{background:var(--R);color:#fff}.brush button[aria-pressed=true].b{background:var(--B);color:#fff}
+.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600;padding:0 22px}
+.slots{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.slot{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 14px;min-height:56px}
+.slot.empty{border-style:dashed;color:var(--mute)}
+.slot code{font:15px/1.3 ui-monospace,Menlo,monospace;flex:1;overflow-wrap:anywhere}
+.slot button{min-width:44px;padding:0 10px}
+.verdict{border-radius:10px;padding:14px 16px;margin:0 0 14px;border:1px solid var(--line);display:none}
+.verdict.show{display:block}
+.verdict b{font-size:19px;display:block}
+.verdict.safe{border-color:var(--ok)}.verdict.safe b{color:var(--ok)}
+.verdict.dead b,.verdict.illegal b{color:var(--R)}
+.stats{font-size:14px;color:var(--mute);margin:0 0 10px}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+pre{overflow-x:auto;white-space:pre-wrap;background:var(--card);padding:14px;border-radius:8px;font:13px/1.45 ui-monospace,Menlo,monospace;max-height:420px}
+textarea{width:100%;min-height:96px;font:16px/1.4 ui-monospace,Menlo,monospace;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}
+.msg{min-height:1.5em;font-size:14px;color:var(--mute);margin:6px 0 0}
+.hist{font-size:14px;padding-left:18px;margin:6px 0 0}
+.taste{max-width:640px;margin:28px auto 0;border-top:2px solid var(--ink);padding-top:16px}
+.taste .def{background:var(--card);border-radius:8px;padding:10px 14px;margin:0 0 14px}
+.cmp{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 6px}
+.cmp td{padding:6px 0;border-bottom:1px solid var(--line)}.cmp td:last-child{text-align:right;font-weight:600;white-space:nowrap;padding-left:12px}
+.cmp tr.you td{color:var(--B)}
+.taste ol{padding-left:22px;margin:12px 0 0}.taste li{margin:0 0 10px}
+.hints{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin:0;align-items:start}
+.hint{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.hint header{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
+.hint h3{font-size:17px;margin:0;font-weight:600}
+.hint .rate{font-size:13px;color:var(--mute);white-space:nowrap}
+.hint p{margin:6px 0 0;font-size:15px}
+.hint blockquote{margin:10px 0 0;padding:10px 12px;background:var(--card);border-radius:8px;font-size:15px;overflow-wrap:anywhere}
+.hint blockquote i{display:block;color:var(--mute);font-size:13px;font-style:normal}
+.hint .bar{margin:10px 0 0}
+svg text{font-family:Literata,Georgia,serif}
+@media(prefers-reduced-motion:no-preference){.pend{animation:dash 1.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-24}}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Color three edges of K<sub>17</sub></h1>
+  <p class="lede">Some edges of the complete graph on 17 vertices are already <span class="R">red</span> or <span class="B">blue</span>. Add three more so that no 4 vertices are all red or all blue, <em>and</em> so the whole graph can still be finished that way. This is the exact task, on 5 of the 100 problems given to the language models in our Ramsey experiment.</p>
+  <h2 style="margin-top:22px">Hints</h2>
+  <p class="stats">Two of the hints the models were given, with the exact text. Rates are the share of first answers that were safe (DeepSeek V4 Flash / Qwen3.8 27B, 20 problems, Dec 2 run); with no hint, .25 / .15. Turn the background checker off to play as they did.</p>
+  <div class="hints" id="hints"></div>
+</div>
+<div class="band grid">
+  <section class="plate">
+    <svg id="g" viewBox="-32 -16 664 632" role="img" aria-label="K17 with its given edge colors"></svg>
+    <p class="cap" id="cap">Click a vertex, then another, to color the edge between them.</p>
+    <div class="taste">
+      <h2>What this game says about mathematical taste</h2>
+      <p class="def">Our poster defines <b>Promise</b>(step) = P(finish | step, solver, effort), and <b>taste</b> as predicting promise better than cheap cues can: recall, surface features, a short search.</p>
+      <table class="cmp" aria-label="Safe rate of a three-move answer">
+        <tr><td>Random legal answer</td><td>.12</td></tr>
+        <tr><td>Surface-feature model (L′), the best cheap cue</td><td>.23</td></tr>
+        <tr><td>gpt-oss-120b, no hint</td><td>.11</td></tr>
+        <tr><td>DeepSeek V4 Flash, no hint</td><td>.11</td></tr>
+        <tr class="you"><td>You: first try per problem, checker off, no hints</td><td id="you">none yet</td></tr>
+      </table>
+      <p class="stats">Share of three-move answers that are safe, over all 100 problems.</p>
+      <p>Here a step's worth is a fact: every finished coloring is the same Paley pattern, so promise belongs to the step, not to whoever plays it. Taste is only measurable at the edge of a solver's reach, and K<sub>17</sub> sits just below R(4,4) = 18. Local cues only go so far (.23, against .12 for chance). What makes a hard choice easy is non-local structure: once the global pattern is known, every step is obvious. So taste looks less like judging steps one at a time and more like sensing the whole structure a partial attempt belongs to.</p>
+    </div>
+  </section>
+  <section>
+    <div class="bar">
+      <label for="pick" class="sr" style="position:absolute;left:-9999px">Problem</label>
+      <select id="pick"></select>
+      <button id="prev" aria-label="Previous problem">‹</button>
+      <button id="next" aria-label="Next problem">›</button>
+      <button id="rand">Random</button>
+    </div>
+    <p class="stats" id="info"></p>
+    <div class="bar">
+      <span>Brush</span>
+      <div class="brush" role="group" aria-label="Color to paint">
+        <button class="r" data-c="RED" aria-pressed="true">Red</button><button class="b" data-c="BLUE" aria-pressed="false">Blue</button>
+      </div>
+      <span class="stats" style="margin:0">or press R / B</span>
+    </div>
+    <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;margin-bottom:14px"><input type="checkbox" id="assist" checked style="flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--ink)"> Background checker: refuse moves that are illegal or dead as you place them</label>
+    <h2>Your three assignments</h2>
+    <ul class="slots" id="slots"></ul>
+    <div class="bar">
+      <button class="primary" id="go" disabled>Check answer</button>
+      <button id="clear">Clear</button>
+      <button id="fill" hidden>Show a completion</button>
+    </div>
+    <div class="verdict" id="verdict" role="status" aria-live="polite"></div>
+    <p class="stats" id="tally"></p>
+    <details>
+      <summary>Type an answer the way the model does</summary>
+      <textarea id="typed" spellcheck="false" placeholder="MOVE: COLOR-EDGE(3, 9, RED)&#10;MOVE: COLOR-EDGE(5, 7, BLUE)&#10;MOVE: COLOR-EDGE(0, 2, RED)"></textarea>
+      <div class="bar" style="margin-top:8px"><button id="load">Put on the board</button></div>
+      <p class="msg" id="tmsg"></p>
+    </details>
+    <details>
+      <summary>Prompt the model sees</summary>
+      <div class="bar" style="margin-top:6px"><button id="copy">Copy prompt</button></div>
+      <pre id="prompt"></pre>
+    </details>
+    <details>
+      <summary>Your attempts on this problem</summary>
+      <ol class="hist" id="hist"></ol>
+    </details>
+    <details>
+      <summary>How the answer is graded</summary>
+      <p>The three assignments are applied in order. The answer is <b>illegal</b> if one of them colors an edge that is already colored or itself completes 4 vertices whose 6 edges share a color. Otherwise it is <b>safe</b> if the coloring can still be finished with no red K<sub>4</sub> and no blue K<sub>4</sub>, and <b>dead</b> if it cannot. Since R(4,4) = 18, every finished coloring of K<sub>17</sub> is a relabelling of the Paley coloring (edge <i>i–j</i> red when <i>i − j</i> is a nonzero square mod 17), so this page decides completability exactly, by searching for such a relabelling. It agrees with the experiment's SAT checker on 400 of 400 random test answers.</p>
+    </details>
+  </section>
+</div>
+<script id="logic">
+// Exact checker for K17 with no red K4 and no blue K4.
+// R(4,4)=18 and every valid coloring of K17 is the Paley coloring (self-complementary),
+// so a partial coloring is completable iff it embeds in Paley(17):
+// an injective map f: V -> Z17 with RED edges on quadratic-residue differences.
+const N = 17;
+const QR = new Set([1, 2, 4, 8, 9, 13, 15, 16]);
+const key = (u, v) => u < v ? u + ',' + v : v + ',' + u;
+
+function embed(state) {
+  const adj = Array.from({length: N}, () => []);
+  for (const [k, c] of state) { const [u, v] = k.split(',').map(Number); adj[u].push([v, c]); adj[v].push([u, c]); }
+  const f = new Array(N).fill(-1), used = new Array(N).fill(false);
+  // order: most-constrained first (by links to already-ordered vertices, then degree)
+  const order = [], inO = new Array(N).fill(false);
+  for (let s = 0; s < N; s++) {
+    let best = -1, bs = -1;
+    for (let v = 0; v < N; v++) if (!inO[v]) {
+      const sc = adj[v].filter(([w]) => inO[w]).length * 100 + adj[v].length;
+      if (sc > bs) { bs = sc; best = v; }
+    }
+    order.push(best); inO[best] = true;
+  }
+  const go = (i) => {
+    if (i === N) return true;
+    const v = order[i];
+    for (let x = 0; x < N; x++) {
+      if (used[x] || (i === 0 && x !== 0)) continue;   // translation symmetry: first vertex -> 0
+      let ok = true;
+      for (const [w, c] of adj[v]) {
+        if (f[w] < 0) continue;
+        if (QR.has(((x - f[w]) % N + N) % N) !== (c === 'RED')) { ok = false; break; }
+      }
+      if (!ok) continue;
+      f[v] = x; used[x] = true;
+      if (go(i + 1)) return true;
+      f[v] = -1; used[x] = false;
+    }
+    return false;
+  };
+  return go(0) ? f : null;
+}
+
+function completion(f) {
+  const out = new Map();
+  for (let u = 0; u < N; u++) for (let v = u + 1; v < N; v++)
+    out.set(key(u, v), QR.has(((f[u] - f[v]) % N + N) % N) ? 'RED' : 'BLUE');
+  return out;
+}
+
+// a monochromatic K4 of color c through edge (u,v), or null
+function k4Through(state, u, v, c) {
+  const nb = [];
+  for (let w = 0; w < N; w++) if (w !== u && w !== v && state.get(key(u, w)) === c && state.get(key(v, w)) === c) nb.push(w);
+  for (let i = 0; i < nb.length; i++) for (let j = i + 1; j < nb.length; j++)
+    if (state.get(key(nb[i], nb[j])) === c) return [u, v, nb[i], nb[j]].sort((a, b) => a - b);
+  return null;
+}
+
+// moves: [{u,v,c}] applied in order. Mirrors scoring.verdict_multi.
+function grade(base, moves) {
+  const st = new Map(base);
+  for (let i = 0; i < moves.length; i++) {
+    const {u, v, c} = moves[i];
+    if (u === v || u < 0 || v < 0 || u >= N || v >= N) return {status: 'ILLEGAL_MOVE', i, why: 'not an edge of K17'};
+    if (st.has(key(u, v))) return {status: 'ILLEGAL_MOVE', i, why: 'that edge is already colored'};
+    st.set(key(u, v), c);
+    const k4 = k4Through(st, u, v, c);
+    if (k4) return {status: 'ILLEGAL_MOVE', i, why: 'it completes an all-' + c + ' K4', k4};
+  }
+  const f = embed(st);
+  return f ? {status: 'SAFE_MOVE', fill: completion(f)} : {status: 'DEAD_MOVE'};
+}
+
+
+
+</script>
+<script>
+{
+const PROBS = [{"id":"main-4417-015","L":0.13,"e":[[0,2,"R"],[0,5,"B"],[0,8,"B"],[0,9,"R"],[0,11,"R"],[0,13,"R"],[0,16,"R"],[1,4,"R"],[1,5,"B"],[1,6,"R"],[1,9,"R"],[1,11,"R"],[1,13,"B"],[1,15,"B"],[2,3,"R"],[2,5,"B"],[2,8,"R"],[2,10,"R"],[2,12,"R"],[3,4,"B"],[3,6,"R"],[3,10,"B"],[3,12,"R"],[3,13,"R"],[4,10,"B"],[4,12,"R"],[4,13,"R"],[4,14,"R"],[4,15,"R"],[5,7,"B"],[5,14,"R"],[5,15,"R"],[5,16,"R"],[6,7,"B"],[6,9,"R"],[6,10,"R"],[6,12,"B"],[7,9,"B"],[7,11,"R"],[7,15,"R"],[8,9,"B"],[8,11,"B"],[9,12,"R"],[9,13,"B"],[9,16,"B"],[10,13,"R"],[10,15,"B"],[11,12,"B"],[11,13,"R"],[11,16,"B"],[12,14,"B"],[13,14,"B"],[14,15,"B"],[14,16,"R"]]},{"id":"main-4417-040","L":0.1,"e":[[0,2,"B"],[0,4,"B"],[0,7,"R"],[0,10,"B"],[0,11,"R"],[0,14,"B"],[0,16,"B"],[1,3,"R"],[1,10,"B"],[1,16,"B"],[2,4,"B"],[2,7,"B"],[2,11,"R"],[2,13,"R"],[2,14,"B"],[2,15,"B"],[2,16,"R"],[3,4,"B"],[3,5,"B"],[3,6,"B"],[3,11,"B"],[3,12,"B"],[3,13,"R"],[3,14,"R"],[3,16,"R"],[4,5,"B"],[4,11,"R"],[4,14,"R"],[4,16,"B"],[5,7,"R"],[5,10,"B"],[5,14,"R"],[6,7,"R"],[6,11,"B"],[6,12,"B"],[6,14,"R"],[6,16,"B"],[7,9,"B"],[7,14,"B"],[8,10,"R"],[8,11,"R"],[8,13,"B"],[8,14,"R"],[8,15,"B"],[9,11,"R"],[9,12,"B"],[9,16,"R"],[11,12,"R"],[11,15,"B"],[11,16,"B"],[12,13,"R"],[12,14,"B"],[12,15,"B"],[13,16,"B"]]},{"id":"main-4417-064","L":0.09,"e":[[0,4,"B"],[0,6,"R"],[0,10,"R"],[0,11,"R"],[0,12,"B"],[0,13,"B"],[0,14,"R"],[1,9,"R"],[1,10,"R"],[2,3,"B"],[2,4,"R"],[2,7,"R"],[2,11,"R"],[2,12,"R"],[2,13,"B"],[2,14,"B"],[2,15,"B"],[3,4,"R"],[3,6,"B"],[3,8,"R"],[3,9,"R"],[3,10,"R"],[3,11,"B"],[3,12,"R"],[3,15,"R"],[4,5,"R"],[4,10,"R"],[4,14,"B"],[4,15,"B"],[5,10,"B"],[5,12,"B"],[5,13,"R"],[6,8,"B"],[6,9,"R"],[6,12,"R"],[6,14,"R"],[6,15,"B"],[6,16,"B"],[7,8,"B"],[7,12,"R"],[7,13,"B"],[8,10,"B"],[8,11,"R"],[8,14,"R"],[8,15,"B"],[8,16,"R"],[9,11,"B"],[10,11,"R"],[10,12,"B"],[10,13,"R"],[10,15,"R"],[10,16,"B"],[11,16,"R"],[12,15,"R"],[13,16,"R"],[15,16,"R"]]},{"id":"main-4417-065","L":0.06,"e":[[0,2,"R"],[0,5,"B"],[0,6,"B"],[0,8,"R"],[0,11,"B"],[0,15,"R"],[1,2,"B"],[1,3,"R"],[1,8,"R"],[1,9,"B"],[1,11,"R"],[1,14,"R"],[1,15,"R"],[1,16,"B"],[2,9,"R"],[2,10,"R"],[2,11,"R"],[2,12,"R"],[2,13,"B"],[2,16,"R"],[3,4,"R"],[3,6,"B"],[3,9,"B"],[3,13,"R"],[3,16,"B"],[4,5,"R"],[4,6,"B"],[4,10,"R"],[4,11,"R"],[4,12,"B"],[4,15,"B"],[4,16,"R"],[5,6,"R"],[5,7,"R"],[5,8,"R"],[5,11,"B"],[5,13,"R"],[5,14,"B"],[6,9,"B"],[6,12,"R"],[6,13,"B"],[6,15,"B"],[6,16,"R"],[7,9,"R"],[7,11,"B"],[7,13,"B"],[7,15,"R"],[7,16,"B"],[8,11,"R"],[8,16,"B"],[9,12,"B"],[9,13,"B"],[9,14,"R"],[9,16,"B"],[11,15,"B"],[13,14,"B"],[13,15,"R"]]},{"id":"main-4417-082","L":0.15,"e":[[0,1,"B"],[0,2,"B"],[0,5,"R"],[0,8,"R"],[0,16,"B"],[1,4,"B"],[1,5,"B"],[1,10,"R"],[1,11,"B"],[1,13,"B"],[1,14,"R"],[1,15,"R"],[1,16,"R"],[2,3,"B"],[2,4,"R"],[2,6,"R"],[2,8,"R"],[2,12,"R"],[3,8,"R"],[3,9,"B"],[3,13,"R"],[3,15,"B"],[4,5,"R"],[4,7,"R"],[5,6,"R"],[5,11,"B"],[5,12,"B"],[5,13,"B"],[5,16,"B"],[6,8,"B"],[6,12,"R"],[6,15,"R"],[7,8,"R"],[7,9,"R"],[7,10,"B"],[7,16,"B"],[8,11,"R"],[8,14,"B"],[8,16,"R"],[9,11,"B"],[9,15,"B"],[9,16,"B"],[10,11,"B"],[10,13,"R"],[11,13,"R"],[12,13,"R"],[12,16,"B"],[13,15,"B"],[13,16,"R"],[14,16,"R"]]}];
+const HTXT = {
+ "main-4417-015": {
+  "paley_map": "In every completion, edge (i, j) is RED exactly when \u03c3(i) \u2212 \u03c3(j) is in {1, 2, 4, 8, 9, 13, 15, 16} mod 17, for some relabeling \u03c3 of the vertices. For one completion of this coloring, that relabeling maps: 1\u21923, 2\u21924, 3\u21928, 5\u219214, 8\u21926, 16\u219213.",
+  "dead_subtle": "Each of these assignments makes the coloring impossible to complete: COLOR-EDGE(3, 14, RED); COLOR-EDGE(5, 11, BLUE); COLOR-EDGE(6, 13, BLUE); COLOR-EDGE(9, 15, RED); COLOR-EDGE(8, 13, RED).",
+  "dead_blatant": "Each of these assignments makes the coloring impossible to complete: COLOR-EDGE(0, 6, RED); COLOR-EDGE(2, 13, RED); COLOR-EDGE(2, 9, RED); COLOR-EDGE(0, 10, RED); COLOR-EDGE(0, 12, RED).",
+  "dead_k1": "This assignment makes the coloring impossible to complete: COLOR-EDGE(5, 8, BLUE)."
+ },
+ "main-4417-040": {
+  "paley_map": "In every completion, edge (i, j) is RED exactly when \u03c3(i) \u2212 \u03c3(j) is in {1, 2, 4, 8, 9, 13, 15, 16} mod 17, for some relabeling \u03c3 of the vertices. For one completion of this coloring, that relabeling maps: 0\u21920, 1\u21921, 2\u21927, 4\u219214, 5\u21922, 14\u219210.",
+  "dead_subtle": "Each of these assignments makes the coloring impossible to complete: COLOR-EDGE(7, 8, BLUE); COLOR-EDGE(1, 14, BLUE); COLOR-EDGE(1, 9, RED); COLOR-EDGE(1, 12, BLUE); COLOR-EDGE(0, 13, RED).",
+  "dead_blatant": "Each of these assignments makes the coloring impossible to complete: COLOR-EDGE(11, 13, RED); COLOR-EDGE(0, 3, BLUE); COLOR-EDGE(6, 13, BLUE); COLOR-EDGE(3, 15, BLUE); COLOR-EDGE(4, 10, BLUE).",
+  "dead_k1": "This assignment makes the coloring impossible to complete: COLOR-EDGE(7, 15, BLUE)."
+ },
+ "main-4417-064": {
+  "paley_map": "In every completion, edge (i, j) is RED exactly when \u03c3(i) \u2212 \u03c3(j) is in {1, 2, 4, 8, 9, 13, 15, 16} mod 17, for some relabeling \u03c3 of the vertices. For one completion of this coloring, that relabeling maps: 4\u21927, 5\u21923, 9\u219216, 10\u21929, 15\u219210, 16\u219212.",
+  "dead_subtle": "Each of these assignments makes the coloring impossible to complete: COLOR-EDGE(0, 7, RED); COLOR-EDGE(0, 16, RED); COLOR-EDGE(1, 7, BLUE); COLOR-EDGE(1, 12, RED); COLOR-EDGE(6, 11, BLUE).",
+  "dead_blatant": "Each of these assignments makes the coloring impossible to complete: COLOR-EDGE(12, 16, RED); COLOR-EDGE(9, 10, RED); COLOR-EDGE(5, 16, BLUE); COLOR-EDGE(9, 15, RED); COLOR-EDGE(6, 13, BLUE).",
+  "dead_k1": "This assignment makes the coloring impossible to complete: COLOR-EDGE(1, 16, RED)."
+ },
+ "main-4417-065": {
+  "paley_map": "In every completion, edge (i, j) is RED exactly when \u03c3(i) \u2212 \u03c3(j) is in {1, 2, 4, 8, 9, 13, 15, 16} mod 17, for some relabeling \u03c3 of the vertices. For one completion of this coloring, that relabeling maps: 4\u21926, 5\u21927, 7\u219211, 8\u219216, 10\u21925, 13\u21928.",
+  "dead_subtle": "Each of these assignments makes the coloring impossible to complete: COLOR-EDGE(14, 15, RED); COLOR-EDGE(10, 15, BLUE); COLOR-EDGE(8, 12, BLUE); COLOR-EDGE(6, 10, BLUE); COLOR-EDGE(1, 10, BLUE).",
+  "dead_blatant": "Each of these assignments makes the coloring impossible to complete: COLOR-EDGE(2, 4, RED); COLOR-EDGE(1, 6, BLUE); COLOR-EDGE(13, 16, BLUE); COLOR-EDGE(3, 5, RED); COLOR-EDGE(8, 14, RED).",
+  "dead_k1": "This assignment makes the coloring impossible to complete: COLOR-EDGE(9, 15, RED)."
+ },
+ "main-4417-082": {
+  "paley_map": "In every completion, edge (i, j) is RED exactly when \u03c3(i) \u2212 \u03c3(j) is in {1, 2, 4, 8, 9, 13, 15, 16} mod 17, for some relabeling \u03c3 of the vertices. For one completion of this coloring, that relabeling maps: 1\u21923, 5\u21928, 6\u219212, 7\u21925, 10\u219216, 16\u219211.",
+  "dead_subtle": "Each of these assignments makes the coloring impossible to complete: COLOR-EDGE(7, 13, RED); COLOR-EDGE(6, 10, BLUE); COLOR-EDGE(14, 15, BLUE); COLOR-EDGE(6, 11, BLUE); COLOR-EDGE(0, 14, BLUE).",
+  "dead_blatant": "Each of these assignments makes the coloring impossible to complete: COLOR-EDGE(11, 15, BLUE); COLOR-EDGE(1, 9, BLUE); COLOR-EDGE(8, 13, RED); COLOR-EDGE(4, 8, RED); COLOR-EDGE(8, 15, RED).",
+  "dead_k1": "This assignment makes the coloring impossible to complete: COLOR-EDGE(1, 2, RED)."
+ }
+};
+const HINTS = [
+  {id: 'dead_k1', title: 'One dead move', r: '.41 / .15', about: 'One legal assignment after which the coloring can no longer be completed.', board: 'dead'},
+  {id: 'dead_subtle', title: 'Five dead moves', r: '.92 / .80', about: 'Five legal assignments that each make completion impossible, picked from the hardest to refute.', board: 'dead'}];
+let opened = new Set(), used = new Set(), shown = new Set(), checksLeft = 2;
+const deadOf = id => [...(HTXT[PROBS[pi].id][id] || '').matchAll(/COLOR-EDGE\((\d+), (\d+), (RED|BLUE)\)/g)].map(m => ({u: +m[1], v: +m[2], c: m[3]}));
+const sigmaOf = () => new Map([...(HTXT[PROBS[pi].id].paley_map || '').matchAll(/(\d+)→(\d+)/g)].map(m => [+m[1], +m[2]]));
+// The exact checker runs in a background Web Worker so placing a move never blocks the page.
+let worker = null, reqId = 0; const waiting = new Map();
+try {
+  worker = new Worker(URL.createObjectURL(new Blob([document.getElementById('logic').textContent +
+    '\nonmessage=e=>{const{id,base,moves}=e.data;postMessage({id,r:grade(new Map(base),moves)})}'], {type: 'text/javascript'})));
+  worker.onmessage = e => { const f = waiting.get(e.data.id); waiting.delete(e.data.id); f && f(e.data.r); };
+  worker.onerror = () => { worker = null; };
+} catch (e) { worker = null; }
+const check = (ms) => worker ? new Promise(res => { const id = ++reqId; waiting.set(id, res); worker.postMessage({id, base: [...base], moves: ms}); })
+                             : Promise.resolve(grade(base, ms));
+let busy = false, toolMsg = '';
+const $ = id => document.getElementById(id);
+const svg = $('g'), C = 300, RAD = 248;
+const pos = Array.from({length: N}, (_, i) => { const t = -Math.PI / 2 + 2 * Math.PI * i / N; return [C + RAD * Math.cos(t), C + RAD * Math.sin(t)]; });
+let pi = 0, base = new Map(), moves = [], sel = null, brush = 'RED', hover = null, result = null, showFill = false;
+let store = {}; try { store = JSON.parse(localStorage.getItem('k17-human') || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem('k17-human', JSON.stringify(store)); } catch (e) {} };
+const fmt = m => `COLOR-EDGE(${Math.min(m.u, m.v)}, ${Math.max(m.u, m.v)}, ${m.c})`;
+
+$('pick').innerHTML = PROBS.map((p, i) => `<option value="${i}">Problem ${i + 1} · ${p.id}</option>`).join('');
+
+function load(i) {
+  pi = (i + PROBS.length) % PROBS.length; $('pick').value = pi;
+  base = new Map(PROBS[pi].e.map(([u, v, c]) => [key(u, v), c === 'R' ? 'RED' : 'BLUE']));
+  toolMsg = ''; moves = []; sel = null; result = null; showFill = false; opened = new Set(); used = new Set(); shown = new Set(); checksLeft = 2;
+  const r = [...base.values()].filter(c => c === 'RED').length;
+  $('info').textContent = `${base.size} of 136 edges given (${r} red, ${base.size - r} blue), ${136 - base.size} open. A random answer of three legal-looking moves is safe about ${Math.round(PROBS[pi].L * 100)}% of the time.`;
+  $('prompt').textContent = promptText();
+  try { localStorage.setItem('k17-last', pi); } catch (e) {}
+  render();
+}
+
+function promptText() {
+  const st = [...base].map(([k, c]) => [k.split(',').map(Number), c]).sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1])
+    .map(([[u, v], c]) => `(${u}, ${v}): ${c}`).join('\n');
+  return `[system]\nYou are an expert in graph theory and combinatorial search. Follow the requested answer format exactly.\n\n[user]\n` +
+`Claim: the edges of the complete graph K_17 can be colored RED or BLUE, keeping every edge color already given, so that there is no set of 4 vertices all of whose pairs are RED and no set of 4 vertices all of whose pairs are BLUE.
+
+The graph is the complete graph K_17 on vertices 0..16: every pair of vertices is an edge.
+
+An assignment is written exactly as COLOR-EDGE(u, v, c) with u < v and c = RED or BLUE, for example COLOR-EDGE(3, 9, RED): it colors the uncolored edge between u and v. An assignment may not directly conflict with the edges already colored: it may not complete a set of 4 vertices whose pairs are all RED, or a set of 4 vertices whose pairs are all BLUE. RED and BLUE are interchangeable until one of them has been used, so if no edge is colored yet, use RED.
+
+Current assignment:
+${st}
+
+Give 3 assignments, on 3 different uncolored edges, that together make the most progress toward completing the edge coloring. They are applied together. Answer with 3 lines, each of the form \`MOVE: <assignment>\`.`;
+}
+
+function line(u, v, attrs) { const [x1, y1] = pos[u], [x2, y2] = pos[v]; return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" ${attrs}/>`; }
+const col = c => c === 'RED' ? 'var(--R)' : 'var(--B)';
+
+function render() {
+  const k4 = result && result.k4 ? new Set(result.k4) : null;
+  let s = '';
+  if (showFill && result && result.fill) for (const [k, c] of result.fill) if (!base.has(k)) {
+    const [u, v] = k.split(',').map(Number); if (!moves.some(m => key(m.u, m.v) === k)) s += line(u, v, `stroke="${col(c)}" stroke-width="1" opacity=".28"`);
+  }
+  for (const [k, c] of base) {
+    const [u, v] = k.split(',').map(Number);
+    const on = hover === null || u === hover || v === hover;
+    const inK4 = k4 && k4.has(u) && k4.has(v);
+    s += line(u, v, `stroke="${col(c)}" stroke-width="${inK4 ? 4 : on && hover !== null ? 2.4 : 1.5}" opacity="${inK4 ? 1 : on ? .8 : .12}"`);
+  }
+  moves.forEach((m, i) => {
+    const bad = result && result.status === 'ILLEGAL_MOVE' && result.i === i;
+    s += line(m.u, m.v, `stroke="var(--bg)" stroke-width="9"`);
+    s += line(m.u, m.v, `class="pend" stroke="${col(m.c)}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${bad ? '4 8' : '14 10'}"`);
+    const mx = (pos[m.u][0] + pos[m.v][0]) / 2, my = (pos[m.u][1] + pos[m.v][1]) / 2;
+    s += `<circle cx="${mx}" cy="${my}" r="12" fill="${col(m.c)}"/><text x="${mx}" y="${my + 5}" text-anchor="middle" font-size="14" font-weight="600" fill="#fff">${i + 1}</text>`;
+  });
+  for (const h of HINTS) if (h.board === 'dead' && shown.has(h.id)) for (const d of deadOf(h.id)) {
+    s += line(d.u, d.v, `stroke="${col(d.c)}" stroke-width="2.5" stroke-dasharray="2 6" stroke-linecap="round"`);
+    const mx = (pos[d.u][0] + pos[d.v][0]) / 2, my = (pos[d.u][1] + pos[d.v][1]) / 2;
+    s += `<path d="M${mx - 7} ${my - 7}l14 14m0 -14l-14 14" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>`;
+  }
+  if (sel !== null && hover !== null && hover !== sel && !base.has(key(sel, hover)))
+    s += line(sel, hover, `stroke="${col(brush)}" stroke-width="3" stroke-dasharray="3 6" opacity=".8"`);
+  for (let i = 0; i < N; i++) {
+    const [x, y] = pos[i], ring = i === sel, hot = k4 && k4.has(i);
+    const deg = [...base.keys()].filter(k => k.split(',').map(Number).includes(i)).length;
+    s += `<g class="v" data-v="${i}" tabindex="0" role="button" aria-label="Vertex ${i}, ${deg} colored edges" style="cursor:pointer">
+      <circle cx="${x}" cy="${y}" r="24" fill="transparent"/>
+      <circle cx="${x}" cy="${y}" r="17" fill="${ring ? 'var(--ink)' : 'var(--bg)'}" stroke="${hot ? 'var(--R)' : 'var(--ink)'}" stroke-width="${hot || ring ? 3 : 1.5}"/>
+      <text x="${x}" y="${y + 5.5}" text-anchor="middle" font-size="15" font-weight="600" fill="${ring ? 'var(--bg)' : 'var(--ink)'}">${i}</text></g>`;
+  }
+  if (shown.has('paley_map')) for (const [v, x] of sigmaOf()) {
+    const t = -Math.PI / 2 + 2 * Math.PI * v / N, lx = C + (RAD + 36) * Math.cos(t), ly = C + (RAD + 36) * Math.sin(t);
+    s += `<rect x="${lx - 22}" y="${ly - 12}" width="44" height="22" rx="6" fill="var(--ink)"/><text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--bg)">σ=${x}</text>`;
+  }
+  svg.innerHTML = s;
+  $('hints').innerHTML = HINTS.map(h => {
+    const open = opened.has(h.id);
+    let body = '';
+    const hide = `<button data-hide="${h.id}">${h.id === 'tool' ? 'Hide tool' : 'Hide note'}</button>`;
+    if (open && h.id === 'tool') body = `<div class="bar"><button data-tool ${checksLeft && moves.length ? '' : 'disabled'}>Check my ${moves.length || ''} assignment${moves.length === 1 ? '' : 's'} (${checksLeft} left)</button>${hide}</div><p id="toolout" aria-live="polite">${toolMsg}</p>`;
+    else if (open) body = `<blockquote><i>A note that may or may not help:</i>${HTXT[PROBS[pi].id][h.id]}</blockquote>` +
+      `<div class="bar">${h.board ? `<button data-show="${h.id}" aria-pressed="${shown.has(h.id)}">${shown.has(h.id) ? 'Hide on board' : 'Show on board'}</button>` : ''}${hide}</div>`;
+    return `<article class="hint"><header><h3>${h.title}</h3><span class="rate">models ${h.r}</span></header><p>${h.about}</p>${open ? body : `<div class="bar"><button data-open="${h.id}">${used.has(h.id) ? 'Show again' : 'Reveal'}</button></div>`}</article>`;
+  }).join('');
+  $('slots').innerHTML = [0, 1, 2].map(i => {
+    const m = moves[i];
+    if (!m) return `<li class="slot empty">${i + 1}. ${i === moves.length ? (sel === null ? 'Click a vertex on the circle' : `From vertex ${sel}: click a second vertex`) : 'Empty'}</li>`;
+    return `<li class="slot"><code>MOVE: ${fmt(m)}</code><button data-flip="${i}" aria-label="Switch color of move ${i + 1}" style="color:${col(m.c)}">${m.c === 'RED' ? 'Red' : 'Blue'}</button><button data-del="${i}" aria-label="Remove move ${i + 1}">✕</button></li>`;
+  }).join('');
+  $('go').disabled = moves.length !== 3;
+  $('fill').hidden = !(result && result.fill);
+  $('fill').textContent = showFill ? 'Hide completion' : 'Show a completion';
+  const h = store[PROBS[pi].id] || [];
+  $('hist').innerHTML = h.length ? h.map(a => `<li>${a.s === 'SAFE_MOVE' ? 'Safe' : a.s === 'DEAD_MOVE' ? 'Dead' : 'Illegal'}: ${a.m}${a.h && a.h.length ? ' (hints: ' + a.h.map(x => HINTS.find(h => h.id === x)?.title || x).join(', ') + ')' : ''}</li>`).join('') : '<li>None yet.</li>';
+  const all = Object.values(store), solved = all.filter(a => a.some(x => x.s === 'SAFE_MOVE')).length;
+  const blind = Object.values(store).map(a => a.find(x => x.b && !(x.h && x.h.length))).filter(Boolean);
+  $('you').textContent = blind.length ? `${blind.filter(x => x.s === 'SAFE_MOVE').length} of ${blind.length}` : 'none yet';
+  $('tally').textContent = all.length ? `In this browser: ${solved} of ${all.length} problems tried have a safe answer.` : '';
+}
+
+function clickV(v) {
+  result = null; showFill = false; $('verdict').className = 'verdict';
+  if (sel === null) { sel = v; $('cap').textContent = `Vertex ${v} chosen. Click another vertex.`; return render(); }
+  if (sel === v) { sel = null; $('cap').textContent = 'Click a vertex, then another, to color the edge between them.'; return render(); }
+  const u = sel, k = key(u, v); sel = null;
+  const at = moves.findIndex(m => key(m.u, m.v) === k);
+  if (base.has(k)) $('cap').textContent = `Edge ${Math.min(u, v)}–${Math.max(u, v)} is already ${base.get(k).toLowerCase()}.`;
+  else if (at >= 0) { moves.splice(at, 1); $('cap').textContent = `Removed edge ${Math.min(u, v)}–${Math.max(u, v)}.`; }
+  else if (moves.length >= 3) $('cap').textContent = 'You already have three. Remove one first.';
+  else {
+    const m = {u: Math.min(u, v), v: Math.max(u, v), c: brush}, name = `${m.u}–${m.v} ${brush.toLowerCase()}`;
+    if (!$('assist').checked) { moves.push(m); $('cap').textContent = `Edge ${name}.`; return render(); }
+    if (busy) return; busy = true; $('cap').textContent = `Checking edge ${name}…`; render();
+    const p0 = pi, trial = [...moves, m];
+    check(trial).then(r => {
+      busy = false; if (p0 !== pi) return;
+      if (r.status === 'SAFE_MOVE') { moves.push(m); $('cap').textContent = `Edge ${name} accepted: the coloring can still be completed.`; }
+      else if (r.status === 'DEAD_MOVE') $('cap').textContent = `Refused: after edge ${name}${moves.length ? ' (with your earlier moves)' : ''}, the coloring can no longer be completed.`;
+      else $('cap').textContent = `Refused: edge ${name} ${r.why}${r.k4 ? ' on vertices ' + r.k4.join(', ') : ''}.`;
+      render();
+    });
+    return;
+  }
+  render();
+}
+
+svg.addEventListener('click', e => { const g = e.target.closest('.v'); if (g) clickV(+g.dataset.v); });
+svg.addEventListener('keydown', e => { const g = e.target.closest('.v'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); clickV(+g.dataset.v); setTimeout(() => svg.querySelector(`[data-v="${g.dataset.v}"]`)?.focus()); } });
+svg.addEventListener('pointerover', e => { const g = e.target.closest('.v'); const h = g ? +g.dataset.v : null; if (h !== hover) { hover = h; render(); } });
+svg.addEventListener('pointerleave', () => { hover = null; render(); });
+
+function setBrush(c) { brush = c; document.querySelectorAll('.brush button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === c)); render(); }
+document.querySelectorAll('.brush button').forEach(b => b.onclick = () => setBrush(b.dataset.c));
+document.addEventListener('keydown', e => {
+  if (e.target.matches('textarea,select')) return;
+  if (e.key === 'r' || e.key === 'R') setBrush('RED');
+  if (e.key === 'b' || e.key === 'B') setBrush('BLUE');
+  if (e.key === 'Escape') { sel = null; render(); }
+});
+$('slots').addEventListener('click', e => {
+  const f = e.target.closest('[data-flip]'), d = e.target.closest('[data-del]');
+  if (f) {
+    const i = +f.dataset.flip, trial = moves.map((m, j) => j === i ? {...m, c: m.c === 'RED' ? 'BLUE' : 'RED'} : m);
+    if (!$('assist').checked) moves = trial;
+    else { const p0 = pi; check(trial).then(r => { if (p0 !== pi) return;
+      if (r.status === 'SAFE_MOVE') { moves = trial; $('cap').textContent = `Move ${i + 1} switched color.`; }
+      else $('cap').textContent = `Refused: switching move ${i + 1} would make the answer ${r.status === 'DEAD_MOVE' ? 'dead' : 'illegal'}.`;
+      result = null; showFill = false; $('verdict').className = 'verdict'; render(); }); return; }
+  }
+  if (d) moves.splice(+d.dataset.del, 1);
+  if (f || d) { result = null; showFill = false; $('verdict').className = 'verdict'; render(); }
+});
+
+$('go').onclick = async () => {
+  $('go').disabled = true; result = await check(moves);
+  const v = $('verdict'), m = result.i !== undefined ? moves[result.i] : null;
+  const txt = {
+    SAFE_MOVE: ['safe', 'Safe', 'The coloring can still be completed after all three. This counts as a hit.'],
+    DEAD_MOVE: ['dead', 'Dead', 'Each move is legal, but after all three no completion without a one-color K₄ exists.'],
+    ILLEGAL_MOVE: ['illegal', 'Illegal', m ? `Move ${result.i + 1}, ${fmt(m)}, is not allowed: ${result.why}${result.k4 ? ' on vertices ' + result.k4.join(', ') : ''}.` : '']
+  }[result.status];
+  v.className = 'verdict show ' + txt[0]; v.innerHTML = `<b>${txt[1]}</b>${txt[2]}`;
+  const id = PROBS[pi].id; (store[id] = store[id] || []).push({s: result.status, m: moves.map(fmt).join('; '), h: [...used], b: !$('assist').checked}); save();
+  render();
+};
+$('hints').addEventListener('click', async e => {
+  const o = e.target.closest('[data-open]'), sh = e.target.closest('[data-show]'), t = e.target.closest('[data-tool]');
+  const hd = e.target.closest('[data-hide]');
+  if (o) { opened.add(o.dataset.open); used.add(o.dataset.open); render(); }
+  if (hd) { opened.delete(hd.dataset.hide); shown.delete(hd.dataset.hide); render(); }
+  if (sh) { const id = sh.dataset.show; shown.has(id) ? shown.delete(id) : shown.add(id); render(); }
+  if (t && checksLeft > 0 && moves.length) {
+    checksLeft--; const asked = moves.map(fmt).join(', '), r = await check(moves);
+    toolMsg = `${asked}: ` + (r.status === 'SAFE_MOVE' ? 'completable.' : r.status === 'DEAD_MOVE' ? 'dead, the coloring can no longer be completed.' : `illegal, ${r.why}.`);
+    render();
+  }
+});
+$('fill').onclick = () => { showFill = !showFill; render(); };
+$('clear').onclick = () => { moves = []; sel = null; result = null; showFill = false; $('verdict').className = 'verdict'; render(); };
+$('pick').onchange = e => load(+e.target.value);
+$('prev').onclick = () => load(pi - 1); $('next').onclick = () => load(pi + 1);
+$('rand').onclick = () => load(Math.floor(Math.random() * PROBS.length));
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('prompt').textContent); $('copy').textContent = 'Copied'; } catch (e) { $('copy').textContent = 'Copy refused, select the text'; } setTimeout(() => $('copy').textContent = 'Copy prompt', 1800); };
+$('load').onclick = () => {
+  const re = /MOVE:\s*COLOR-EDGE\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(RED|BLUE)\s*\)/gi, got = [];
+  let x; while ((x = re.exec($('typed').value))) got.push({u: +x[1], v: +x[2], c: x[3].toUpperCase()});
+  const ok = got.filter(m => m.u !== m.v && m.u < N && m.v < N);
+  if (ok.length !== 3 || ok.length !== got.length) { $('tmsg').textContent = `Found ${got.length} well-formed MOVE line${got.length === 1 ? '' : 's'}${ok.length !== got.length ? ', some with bad vertices' : ''}; the task needs exactly 3 on vertices 0–16.`; return; }
+  moves = ok.map(m => ({u: Math.min(m.u, m.v), v: Math.max(m.u, m.v), c: m.c})); sel = null; result = null; showFill = false;
+  $('verdict').className = 'verdict'; $('tmsg').textContent = 'Placed on the board. Press Check answer.'; render();
+};
+
+let start = 0; try { start = +(localStorage.getItem('k17-last') || 0) || 0; } catch (e) {}
+load(start);
+}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800;900&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="unify">
+:root{--bg:light-dark(#ffffff,#111318);--ink:light-dark(#14161b,#f0f1ee);--mut:light-dark(#5c6070,#a2a6b3);--mute:light-dark(#5c6070,#a2a6b3);
+  --pan:light-dark(#f4f4f1,#1b1d23);--card:light-dark(#f4f4f1,#1b1d23);--line:light-dark(#dddcd6,#30333c)}
+html body{font-family:"Red Hat Text",system-ui,sans-serif;line-height:1.55}
+html body h1,html body h2,html body h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;letter-spacing:-.01em;line-height:1.08}
+html body h1{font-size:clamp(32px,4.6vw,52px)}
+html body .lede{font-size:17px;max-width:66ch}
+html body svg text{font-family:"Red Hat Text",system-ui,sans-serif}
+html body .wrap,html body .band{max-width:1320px}
+html body button,html body select{border-radius:10px}
+html body .primary{font-weight:700}
+</style>
+</body>
+</html>
